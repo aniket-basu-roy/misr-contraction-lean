@@ -1,0 +1,40 @@
+module
+public import ResCost
+@[expose] public section
+
+namespace MISR.Integration
+open Lax610153.Groups Lax610153.TimeRanges Lax610153.CyclicStrip
+open MISR.Walk MISR.Walk.Marked MISR.Walk.Overlay MISR.Walk.Overlay.Cyclic MISR.Walk.Overlay.Plan
+open Destination.Native.Reseal
+
+/-- Every decision order on the actual family, starting from a transferred
+layer. Existing cyclic slots retain the same chart value and its whole history. -/
+theorem install_resealed {J : Type} {M n : ℕ} {mate : Tick → Option Tick}
+    {L : ℕ → Destination.Space n mate}
+    (F : Family J ℝ M L) (res : Fin M) (full : ∀ i, (F.pending i).FullLegs)
+    (old : Limit M L) (history : Staggered (Set Cell) ℝ M (oldOffers L)) :
+    ∃ D : DecisionData (F.plan completeReal res), D.Valid ∧
+    ∀ π : List (F.plan completeReal res).Atom,
+      let R := F.round completeReal res full D π
+      let U := F.displays completeReal res
+      ∃ z, ∃ out : ℕ → Destination.Space z R.next,
+        R.Installed (R.table U) out ∧ Limit M out ∧
+        Staggered (Set Cell) ℝ M (oldOffers out) ∧
+        Nonempty (Counts M (Round.total M L) F.ids.length (Round.total M out) R.losses.length) ∧
+        primitiveRows M out ≤ 2^M * Round.total M out ∧
+        (∀ {b : ℕ} {v : Fin M} {C : Cycle (s b)} (c : Chart (m b) v.val C),
+          FullSlot c (L v.val) → FullSlot c (out v.val)) ∧
+        ∀ V : Lax610153.Availability.Systems M, Lax610153.Availability.invariant 2
+          (readAt R.next V (oldOffers out)) := by
+  obtain ⟨D,valid,_⟩ := F.from_full_links completeReal res full
+  refine ⟨D,valid,?_⟩
+  intro π R U
+  obtain ⟨z,out,packed⟩ := R.install (R.table U)
+  have past : Staggered (Set Cell) ℝ M (oldOffers out) := .rebuild R U history packed.1
+  have bound := old.pack R U out packed.1 past
+  exact ⟨z,out,packed,bound,past,
+    ⟨F.installed_counts completeReal res full D π (R.table U) packed⟩,
+    cost bound past,fun c h => R.slot_preserved U out packed.1 c h,
+    binary_availability past.invariant R.next⟩
+
+end MISR.Integration

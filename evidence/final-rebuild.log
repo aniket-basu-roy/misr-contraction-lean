@@ -1,0 +1,27 @@
+10:03:01 1150 Lax610153.BitStacks 2.15 0
+10:03:01 1151 Lax610153.BitDecoder 2.56 0
+10:03:02 1152 Lax610153Proofs.StackAccess 1.26 0
+10:03:03 1153 Lax610153Proofs.StackScan 1.66 0
+10:03:03 1154 Lax610153Proofs.InterpreterSpec 1.81 0
+10:03:03 1155 Lax610153.BinaryTime 2.30 0
+10:03:03 1156 Lax610153Proofs.StackTransfers 1.08 0
+10:03:04 1157 Lax610153Proofs.DecoderSpec 2.22 0
+10:03:04 1158 Lax610153Proofs.StackTrees 1.13 0
+10:03:05 1159 Lax610153.MainTime 2.10 0
+10:03:06 1160 Lax610153Proofs.InputLength 2.38 0
+10:03:07 1161 Lax610153Proofs.StackCompile 2.64 0
+10:03:07 1162 Lax610153Proofs.RankedTime 4.08 0
+10:03:08 1163 Lax610153.FastTime 2.56 0
+10:03:10 1164 Lax610153Proofs.WeightedTime 2.95 0
+10:03:13 1165 Lax610153Proofs.MachineTheorem 3.10 0
+10:03:17 1166 Lax610153Proofs.MainTheorem 3.69 0
+10:03:20 1167 WeightedTime 3.43 0
+10:03:20 1168 Lax610153Proofs.FastTime 3.45 0
+10:03:25 1169 Lax610153Proofs.FastTimeGrowth 4.73 0
+10:03:29 1170 Lax610153Proofs.FastTimeTheorem 3.68 0
+10:03:32 1171 Lax610153Proofs.FastTimeAccuracy 3.29 0
+10:03:36 1172 WeightedMachine 4.01 0
+10:03:42 1173 WeightedPTAS 5.56 0
+10:03:46 1174 WeightedComplete 3.78 0
+10:03:46 1175 WeightedRational 3.99 0
+failed [] left 0

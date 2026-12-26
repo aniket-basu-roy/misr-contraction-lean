@@ -1,0 +1,16 @@
+All 1175 compiler outputs accounted for, with 252 integration modules and 923 upstream modules.
+No proof placeholders, nonstandard axiom declarations, native_decide or challenge imports in this set.
+The standalone statement imports only Mathlib. The two theorem types are textually identical.
+Direct Mathlib imports: 117
+Additional edits in Rectangles/concepts/Lax610153/BitDecoder.lean
+Additional edits in Rectangles/concepts/Lax610153/BitStacks.lean
+Additional edits in Rectangles/proofs/Lax610153Proofs/AxisCount.lean
+Additional edits in Rectangles/proofs/Lax610153Proofs/GroupDivision.lean
+Additional edits in Rectangles/proofs/Lax610153Proofs/IndexedSum.lean
+Additional edits in Rectangles/proofs/Lax610153Proofs/LaterTree.lean
+Additional edits in Rectangles/proofs/Lax610153Proofs/MarkAggregation.lean
+Additional edits in Rectangles/proofs/Lax610153Proofs/MarkBoundaries.lean
+Additional edits in Rectangles/proofs/Lax610153Proofs/PolyCompat.lean
+Additional edits in Rectangles/proofs/Lax610153Proofs/WeightedCopies.lean
+Compared 922 files with S. Kisfaludi-Bak commit 5efe45791efa80dfa1f3fb14acf38370afbe6f3f.
+All 1130 previous proof and definition files preserved byte-for-byte.

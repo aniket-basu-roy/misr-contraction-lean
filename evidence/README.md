@@ -1,0 +1,8 @@
+# Evidence guide
+
+* public.lean.txt and public.log give the Lean type and axiom queries for both forms of the PTAS. The root CheckIntegration.lean and own/Audit.lean produce the two audit logs. Validate the logs with audit.py.
+* source-check.log records source coverage. upstream.patch is the difference from the pinned upstream source after removing common module plumbing. segment-port.patch is the earlier 4.33 to 4.35 port diff for the segment stage.
+* segment-compiled.log documents the original incremental queue. The seven new weighted modules use 241 further Lax 610153 modules. final-rebuild.log covers the rebuild after the match-branch reorder, including all downstream code. target-replay.log records the eleven selected module replays against imports.
+* metadata-check.log records validation of the metadata and configuration. The compiler warning in challenge.log identifies the intentional hole in the comparison task. It is absent from the solution.
+* comparator-default.log and comparator-exports-sandbox.log record the two sandbox initialization failures. comparator-exports.log is the supplementary check with the internal sandbox disabled. The default Lean kernel accepted the solution in this check.
+* export-targets.txt records the arguments to leanexport. The inputs were Challenge and WeightedComplete, each followed by the separator -- and the listed constants. export-hashes.txt records the digests of the NDJSON files. The multi-megabyte exports can be regenerated locally and are omitted here. export-dependencies.log records selected theorem names found in the solution export.

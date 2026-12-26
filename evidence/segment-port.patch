@@ -1,0 +1,503 @@
+--- a/kb/Rectangles/proofs/Lax610153Proofs/GroupDivision.lean
++++ b/kb/Rectangles/proofs/Lax610153Proofs/GroupDivision.lean
+@@ -99,7 +99,10 @@
+     rcases Set.mem_insert_iff.mp hB with rfl | hB
+     · exact Or.inr (Set.empty_subset _)
+     exact nested _ hA _ hB
+-  let : LinearOrder R := chain.linearOrder
++  have strict : IsChain (· < ·) R := by
++    intro A hA B hB ne
++    exact (chain hA hB ne).imp (fun h => lt_of_le_of_ne h ne) (fun h => lt_of_le_of_ne h (Ne.symm ne))
++  let : LinearOrder R := strict.linearOrder
+   let : Nonempty R := ⟨⟨∅, Set.mem_insert _ _⟩⟩
+   have reaches (p : Point) (hp : p ∈ M) :
+       ∃ A : R, A.val ∈ U ∧ p ∈ frontier A.val := by
+--- a/kb/Rectangles/proofs/Lax610153Proofs/MarkBoundaries.lean
++++ b/kb/Rectangles/proofs/Lax610153Proofs/MarkBoundaries.lean
+@@ -21,9 +21,9 @@
+         T.card < G := by
+   classical
+   let E := (Set.range F)
+-  have chain : IsChain (· ≤ ·) E := by
+-    rintro P ⟨a, rfl⟩ Q ⟨b, rfl⟩ _
+-    exact nested a b
++  have chain : IsChain (· < ·) E := by
++    rintro P ⟨a, rfl⟩ Q ⟨b, rfl⟩ ne
++    exact (nested a b).imp (fun h => lt_of_le_of_ne h ne) (fun h => lt_of_le_of_ne h (Ne.symm ne))
+   let : LinearOrder E := chain.linearOrder
+   let event (i : ι) : E := ⟨F (t i), ⟨t i, rfl⟩⟩
+   obtain ⟨V, support, size, gap⟩ := mark_selection_separated M event hG
+--- a/own/Bridge.lean
++++ b/own/Bridge.lean
+@@ -51,7 +51,7 @@
+     (∃ v, oldOffers L j v ∧ Follows (matchOf mate) t v ∧ v.length = W.length b j) ∧
+     (∀ v, oldOffers L j v → Follows (matchOf mate) t v → v.length ≤ W.length b j) := by
+   intro b i x hi hx j hj
+-  rw [length,dif_pos hj]
++  rw [length,dite_eq_left hj]
+   exact (W.pending b).maximum (W.inside b i x hi hx) ⟨j,hj⟩ (W.leg b)
+ 
+ end Placement
+--- a/own/Complement.lean
++++ b/own/Complement.lean
+@@ -164,7 +164,7 @@
+   apply List.mem_filterMap.mpr
+   refine ⟨rank x,List.mem_range.mpr (Nat.lt_succ_of_le (List.length_filter_le _ _)),?_⟩
+   unfold lookup
+-  rw [dif_pos ex,eq]
++  rw [dite_eq_left ex,eq]
+ 
+ def endpointTests : List L.Test :=
+   (L.ends.attach.map fun e => (.inr e,false)) ++
+--- a/own/CyclicBreak.lean
++++ b/own/CyclicBreak.lean
+@@ -100,7 +100,7 @@
+   | false => exact all i (Nat.zero_le _) hi
+   | true =>
+     have h := all ((L.rows s).d-i) (Nat.zero_le _) (Nat.sub_le _ _)
+-    rw [Strip.orientedEntry,if_pos rfl,joined_flip,show (L.rows s).d-((L.rows s).d-i)=i by omega] at h
++    rw [Strip.orientedEntry,ite_eq_left rfl,joined_flip,show (L.rows s).d-((L.rows s).d-i)=i by omega] at h
+     exact h
+ 
+ /-- Every switched word in a uniformly broken portion of a cyclic strip
+--- a/own/CyclicEvent.lean
++++ b/own/CyclicEvent.lean
+@@ -85,7 +85,7 @@
+   have step : zone p k j = zone p k (j-1)+1 := by
+     cases j with
+     | zero => omega
+-    | succ i => rw [zone,if_pos cut,Nat.succ_sub_one]
++    | succ i => rw [zone,ite_eq_left cut,Nat.succ_sub_one]
+   refine ⟨step,?_,?_,?_⟩
+   · intro a
+     rw [G.marks_endpoint]
+@@ -225,7 +225,7 @@
+     refine ⟨eq,?_⟩
+     by_cases h : (i+1) % p = k
+     · exact h
+-    · exact False.elim (diff (by rw [zone,if_neg h,Nat.add_zero]))
++    · exact False.elim (diff (by rw [zone,ite_eq_right h,Nat.add_zero]))
+   have atCut : ∃ j, 0 < j ∧ j < n ∧ e = G.z j ∧ j % p = k := by
+     obtain ⟨i,il,ai,l⟩ := ha
+     obtain ⟨j,jl,bj,r⟩ := hb
+--- a/own/CyclicNumber.lean
++++ b/own/CyclicNumber.lean
+@@ -30,7 +30,7 @@
+ theorem post_owner (ht : PartialInjection T) {x y : C} (h : T x = some y) :
+     S.postOwner T y = S.owner x := by
+   have p : ∃ z, T z = some y := ⟨x,h⟩
+-  rw [postOwner,dif_pos p,ht _ _ _ p.choose_spec h]
++  rw [postOwner,dite_eq_left p,ht _ _ _ p.choose_spec h]
+ 
+ theorem post_endpoint (ht : PartialInjection T) {b : K} {i : Nat}
+     (inside : i < S.width b) (r : Bool) {y : C}
+--- a/own/CyclicPacked.lean
++++ b/own/CyclicPacked.lean
+@@ -105,7 +105,7 @@
+       cases r
+       · exact .inl (C.subpath T E k pos sw emit ⟨x,y,eq⟩)
+       · have rev := congrArg back eq
+-        rw [outward,if_pos rfl,back_back] at rev
++        rw [outward,ite_eq_left rfl,back_back] at rev
+         refine .inr (C.subpath T E k (by rwa [back_length]) (switches_back flip_flip sw)
+           emit ⟨back y,back x,?_⟩)
+         simpa [back] using rev
+--- a/own/CyclicPathSplit.lean
++++ b/own/CyclicPathSplit.lean
+@@ -112,7 +112,7 @@
+         | true =>
+           have sw := (joins_iff full.1).mp j
+           dsimp only [place]
+-          rw [if_pos j]
++          rw [ite_eq_left j]
+           simp only [List.cons_append, List.cons.injEq, Option.some.injEq]
+           constructor
+           · rintro ⟨rfl,_,hs⟩
+@@ -124,7 +124,7 @@
+             exact ⟨rfl,switches_take (_ :: t) y sw,ih.mpr ⟨y,eq⟩⟩
+         | false =>
+           dsimp only [place]
+-          rw [if_neg (show joins g p ≠ true by simp [j])]
++          rw [ite_eq_right (show joins g p ≠ true by simp [j])]
+           simp only [List.cons_append,List.cons.injEq,Option.some.injEq]
+           constructor
+           · rintro ⟨rfl,sw,hs⟩
+--- a/own/DecisionRank.lean
++++ b/own/DecisionRank.lean
+@@ -41,9 +41,9 @@
+     · rw [(intervalState_one I y).mpr hy,(intervalState_one I x).mpr (conv ht hy tx xy)]
+       exact Nat.le_refl _
+     · have ey : ∃ t, I t ∧ t ≤ y := ⟨_,ht,Std.le_trans tx xy⟩
+-      simpa only [intervalState,if_neg hy,if_pos ey] using intervalState_bound I x
++      simpa only [intervalState,ite_eq_right hy,ite_eq_left ey] using intervalState_bound I x
+   · have nx : ¬ I x := fun h => existsLeft ⟨x,h,Std.le_refl _⟩
+-    rw [intervalState,if_neg nx,if_neg existsLeft]
++    rw [intervalState,ite_eq_right nx,ite_eq_right existsLeft]
+     exact Nat.zero_le _
+ 
+ omit [Std.IsLinearOrder X] in
+@@ -146,8 +146,8 @@
+       rintro ⟨t,h,e⟩
+       rw [mem] at h
+       omega
+-    rw [intervalState,if_neg (show ¬ H (-1) by rw [mem]; decide),if_neg n]
++    rw [intervalState,ite_eq_right (show ¬ H (-1) by rw [mem]; decide),ite_eq_right n]
+   · have p : ∃ t, H t ∧ t ≤ 2 := ⟨0,(mem 0).mpr (by decide),by decide⟩
+-    rw [intervalState,if_neg (show ¬ H 2 by rw [mem]; decide),if_pos p]
++    rw [intervalState,ite_eq_right (show ¬ H 2 by rw [mem]; decide),ite_eq_left p]
+ 
+ end MISR.Walk.Overlay
+--- a/own/EndMate.lean
++++ b/own/EndMate.lean
+@@ -19,7 +19,7 @@
+ theorem carried_port {x z : Copy P X} (sent : T.send x = some z) :
+     T.carried mate z = (mate x).bind T.send := by
+   have existsOld : ∃ a, T.send a = some z := ⟨_,sent⟩
+-  rw [carried,dif_pos existsOld,T.inj _ _ _ existsOld.choose_spec sent]
++  rw [carried,dite_eq_left existsOld,T.inj _ _ _ existsOld.choose_spec sent]
+ 
+ theorem carries_mate : CarriedMate T mate (T.carried mate) := by
+   intro u v y z link a b
+--- a/own/Example.lean
++++ b/own/Example.lean
+@@ -194,7 +194,7 @@
+     intro a b ha
+     unfold openT at ha
+     split at ha
+-    · next h => unfold T; rw [if_pos (by omega : 2 ≤ a.1 ∧ a.1 ≤ 4)]; exact ha
++    · next h => unfold T; rw [ite_eq_left (by omega : 2 ≤ a.1 ∧ a.1 ≤ 4)]; exact ha
+     · contradiction
+   have mono : ∀ u u', Carries openT u u' → Carries T u u' := by
+     intro u
+--- a/own/FarLevel.lean
++++ b/own/FarLevel.lean
+@@ -32,7 +32,7 @@
+       (H.coordinate j r t ht) := by
+   classical
+   unfold far
+-  rw [dif_pos ht]
++  rw [dite_eq_left ht]
+ 
+ theorem far_spec {t : X} (ht : H.cell s t) :
+     H.far s j r t = (((H.farTrack s j r).1,H.farLevel s j r t),(H.farTrack s j r).2) := by
+--- a/own/InstallGap.lean
++++ b/own/InstallGap.lean
+@@ -77,7 +77,7 @@
+         omega
+     · apply Or.inr
+       apply ih
+-      simpa only [localList,List.filter_cons,decide_eq_true_eq,if_neg eq] using h
++      simpa only [localList,List.filter_cons,decide_eq_true_eq,ite_eq_right eq] using h
+ 
+ variable [LE X] [Std.IsLinearOrder X]
+ 
+@@ -181,7 +181,7 @@
+       have hit : (i,k) ∈ ts := tickets_complete s location l i ⟨x,h.1⟩ k
+         (List.length_filter_le ..)
+       refine ⟨⟨i,D (i,k),fiber_convex s sc l location I ic (i,k),live⟩,?_,rfl,h,rfl⟩
+-      exact (mem _).mpr (List.mem_filterMap.mpr ⟨_,hit,by unfold emit; rw [dif_pos live]⟩)
++      exact (mem _).mpr (List.mem_filterMap.mpr ⟨_,hit,by unfold emit; rw [dite_eq_left live]⟩)
+   · intro z hz w hw same x zx wx
+     obtain ⟨i,hi⟩ := shape z hz
+     obtain ⟨j,hj⟩ := shape w hw
+--- a/own/InstallInteriorChart.lean
++++ b/own/InstallInteriorChart.lean
+@@ -24,7 +24,7 @@
+     H.rowEval s k r t = H.coordinate k r t h := by
+   classical
+   unfold rowEval
+-  rw [dif_pos h]
++  rw [dite_eq_left h]
+ 
+ variable (V : X → Prop) (conv : ConvexI V) (sub : ∀ x, V x → H.cell s x)
+     (full : H.FullLegs) (k : Fin m) (r : Bool)
+--- a/own/InstallMate.lean
++++ b/own/InstallMate.lean
+@@ -55,14 +55,14 @@
+     rw [R.adds_free g] at h
+     contradiction
+   unfold Round.next
+-  rw [dif_neg no]
++  rw [dite_eq_right no]
+   exact h
+ 
+ theorem added (h : R.Adds z w) : R.next z = some w := by
+   classical
+   have yes : ∃ u, R.Adds z u := ⟨w,h⟩
+   unfold Round.next
+-  rw [dif_pos yes]
++  rw [dite_eq_left yes]
+   exact congrArg some (R.adds_unique (Classical.choose_spec yes) h)
+ 
+ theorem next_iff : R.next z = some w ↔ mate z = some w ∨ R.Adds z w := by
+--- a/own/InstallPad.lean
++++ b/own/InstallPad.lean
+@@ -33,8 +33,8 @@
+ theorem padRows_live {i : Fin M} {x : X} (h : (L.padRows seed i).dom x) :
+     ∃ j, i.val = j.val ∧ L.padRows seed i = L.rows j := by
+   by_cases b : i.val < n
+-  · exact ⟨⟨i.val,b⟩,rfl,by rw [padRows,dif_pos b]⟩
+-  · rw [padRows,dif_neg b] at h
++  · exact ⟨⟨i.val,b⟩,rfl,by rw [padRows,dite_eq_left b]⟩
++  · rw [padRows,dite_eq_right b] at h
+     exact False.elim h
+ 
+ def pad : Layer X P X M mate where
+@@ -63,7 +63,7 @@
+   have lt : i.val < n := same.symm ▸ j.isLt
+   refine ⟨j,same,rows,?_⟩
+   change (if h : i.val < n then L.cyclicWords ⟨i.val,h⟩ else fun _ => False) = _
+-  rw [dif_pos lt,show (⟨i.val,lt⟩ : Fin n) = j from Fin.ext same]
++  rw [dite_eq_left lt,show (⟨i.val,lt⟩ : Fin n) = j from Fin.ext same]
+ 
+ theorem pad_includes (le : n ≤ M) (j : Fin n) :
+     (L.pad seed).rows (j.castLE le) = L.rows j ∧
+--- a/own/Intervals.lean
++++ b/own/Intervals.lean
+@@ -37,11 +37,11 @@
+   rintro x y z ⟨l,_⟩ ⟨_,r⟩ xy yz
+   constructor
+   · split at l
+-    · next h => rw [if_pos h]; exact Std.le_trans l xy
+-    · next h => rw [if_neg h]; exact Std.lt_of_lt_of_le l xy
++    · next h => rw [ite_eq_left h]; exact Std.le_trans l xy
++    · next h => rw [ite_eq_right h]; exact Std.lt_of_lt_of_le l xy
+   · split at r
+-    · next h => rw [if_pos h]; exact Std.le_trans yz r
+-    · next h => rw [if_neg h]; exact Std.lt_of_le_of_lt yz r
++    · next h => rw [ite_eq_left h]; exact Std.le_trans yz r
++    · next h => rw [ite_eq_right h]; exact Std.lt_of_le_of_lt yz r
+ 
+ theorem point_convex {X : Type} [LE X] [Std.IsLinearOrder X] (a : X) :
+     ConvexI (fun x => x = a) := by
+--- a/own/MISR/Walk.lean
++++ b/own/MISR/Walk.lean
+@@ -106,8 +106,8 @@
+ theorem residue_value {p a i : Nat} (ha : a < p) (hi : i < p) :
+     (a + i) % p = (if a + i < p then a + i else a + i - p) := by
+   by_cases h : a + i < p
+-  · rw [if_pos h, Nat.mod_eq_of_lt h]
+-  · rw [if_neg h, Nat.mod_eq_sub_mod (show p ≤ a + i by omega)]
++  · rw [ite_eq_left h, Nat.mod_eq_of_lt h]
++  · rw [ite_eq_right h, Nat.mod_eq_sub_mod (show p ≤ a + i by omega)]
+     exact Nat.mod_eq_of_lt (by omega)
+ 
+ theorem distinct_residues {p a i j : Nat} (ha : a < p) (hi : i < p) (hj : j < p)
+@@ -134,26 +134,26 @@
+     intro i _
+     by_cases h : i < R.size
+     · simpa [f,h] using (loc i h).1
+-    · simp only [f, if_neg h]
++    · simp only [f, ite_eq_right h]
+       exact Nat.mod_lt _ (by omega)
+   have hd : Distinct n f := by
+     intro i j hi hj he
+     unfold n at hi hj
+     by_cases hi' : i < R.size
+     · by_cases hj' : j < R.size
+-      · simp only [f, if_pos hi', if_pos hj'] at he
++      · simp only [f, ite_eq_left hi', ite_eq_left hj'] at he
+         apply R.distinct i j hi' hj'
+         rw [← (loc i hi').2, ← (loc j hj').2, he]
+-      · simp only [f, if_pos hi', if_neg hj'] at he
++      · simp only [f, ite_eq_left hi', ite_eq_right hj'] at he
+         apply False.elim
+         apply avoid i (j - R.size) hi' (by omega)
+         rw [← (loc i hi').2, he]
+     · by_cases hj' : j < R.size
+-      · simp only [f, if_neg hi', if_pos hj'] at he
++      · simp only [f, ite_eq_right hi', ite_eq_left hj'] at he
+         apply False.elim
+         apply avoid j (i - R.size) hj' (by omega)
+         rw [← (loc j hj').2, ← he]
+-      · simp only [f, if_neg hi', if_neg hj'] at he
++      · simp only [f, ite_eq_right hi', ite_eq_right hj'] at he
+         have eq := distinct_residues ha (show i - R.size < P.size by omega)
+           (show j - R.size < P.size by omega) he
+         omega
+--- a/own/OpenPath.lean
++++ b/own/OpenPath.lean
+@@ -34,7 +34,7 @@
+     intro cut
+     have left := zone_mono p k (show a ≤ n by omega)
+     have right := zone_mono p k hb
+-    rw [zone, if_pos cut] at right
++    rw [zone, ite_eq_left cut] at right
+     omega
+ 
+ /-- Inputs at old slots. Uniqueness is required only on owned cells.
+@@ -84,7 +84,7 @@
+ theorem owner_pin {b : K} {x : X} {i : Nat} (r : Bool) (hi : i < S.width b)
+     (hx : (S.grid b).Own i x) : S.owner (S.pin b r x) = i := by
+   have ex : ∃ j, S.At (S.pin b r x) j := ⟨i,b,r,x,hi,hx,rfl⟩
+-  rw [owner, dif_pos ex]
++  rw [owner, dite_eq_left ex]
+   obtain ⟨b',r',y,hj,hy,he⟩ := Classical.choose_spec ex
+   obtain ⟨rfl,_,rfl⟩ := S.unique _ _ _ _ _ _ _ _ hj hi hy hx he
+   exact (S.grid _).owner_unique hy hx
+--- a/own/OppositeMap.lean
++++ b/own/OppositeMap.lean
+@@ -21,7 +21,7 @@
+ theorem eval {t : X} (h : e.1.dom t) : e.F pos (e.src t) = e.dst pos t := by
+   classical
+   have g : e.source (e.src t) := ⟨t,h,rfl⟩
+-  rw [F,dif_pos g,e.src_inj (Classical.choose_spec g).1 h (Classical.choose_spec g).2]
++  rw [F,dite_eq_left g,e.src_inj (Classical.choose_spec g).1 h (Classical.choose_spec g).2]
+ 
+ theorem range_iff (y : X) : e.image pos y ↔ ∃ x, e.source x ∧ e.F pos x = y := by
+   constructor
+--- a/own/OverlayTests.lean
++++ b/own/OverlayTests.lean
+@@ -134,7 +134,7 @@
+ theorem first_span (j : Nat) (hj : j < 6) :
+     blocks.atlas.span () j = if j < 3 then 1 else 0 := by
+   change (if h : j < 6 then span key false ⟨j,h⟩ layers else 0) = _
+-  rw [dif_pos hj]
++  rw [dite_eq_left hj]
+   rfl
+ 
+ theorem ordering (b : Unit) (j : Nat) :
+--- a/own/RankCount.lean
++++ b/own/RankCount.lean
+@@ -91,6 +91,6 @@
+     have ex : ∃ u, admits (rank x - 1) u := ⟨w,a⟩
+     refine ⟨_,List.mem_range.mpr lt,?_⟩
+     unfold lookup
+-    rw [dif_pos ex,unique (Classical.choose_spec ex) a]
++    rw [dite_eq_left ex,unique (Classical.choose_spec ex) a]
+ 
+ end MISR.Walk.Marked
+--- a/own/Refinement.lean
++++ b/own/Refinement.lean
+@@ -80,9 +80,9 @@
+   · intro i hi j hj
+     unfold g
+     by_cases h : rising j
+-    · rw [if_pos h,if_pos h]
++    · rw [ite_eq_left h,ite_eq_left h]
+       exact h i hi
+-    · rw [if_neg h,if_neg h]
++    · rw [ite_eq_right h,ite_eq_right h]
+       exact Nat.sub_le_sub_left ((direction j hj).resolve_left h i hi) _
+   · intro i hi
+     obtain ⟨j,hj,ne⟩ := change i hi
+--- a/own/ReturnRange.lean
++++ b/own/ReturnRange.lean
+@@ -57,7 +57,7 @@
+     ∃ h : H.cell s (R.addr r u), H.coordinate j r (R.addr r u) h = u := by
+   classical
+   unfold addr
+-  rw [dif_pos hu]
++  rw [dite_eq_left hu]
+   exact Classical.choose_spec hu
+ 
+ theorem addr_of_coordinate (r : Bool) {x : D} (hx : H.cell s x) :
+@@ -133,7 +133,7 @@
+   classical
+   have hi : H.imageAt s j r (H.coordinate j r x hx) := ⟨x,hx,rfl⟩
+   unfold rho
+-  rw [dif_pos hi]
++  rw [dite_eq_left hi]
+   exact coordinate_congr j (!r) _ hx (R.addr_of_coordinate r hx)
+ 
+ theorem rho_image (r : Bool) {u : U} (hu : H.imageAt s j r u) :
+--- a/own/ReturnTests.lean
++++ b/own/ReturnTests.lean
+@@ -172,7 +172,7 @@
+   change (∃ k, k < 3 ∧ k = j) ↔
+     j < 6 ∧ (if h : j < 6 then span key (legAt d false) ⟨j,h⟩ layers else 0) = 1
+   by_cases hj : j < 6
+-  · rw [dif_pos hj]
++  · rw [dite_eq_left hj]
+     change _ ↔ j < 6 ∧ (if j < 3 then 1 else 0) = (1 : Nat)
+     by_cases h : j < 3 <;> simp [h,hj] <;> omega
+   · simp [hj]; omega
+--- a/own/Splice.lean
++++ b/own/Splice.lean
+@@ -28,27 +28,27 @@
+     intro i hi
+     have le := s.join_le q r p hi
+     split at le <;> rename_i h
+-    · rw [if_pos h]
++    · rw [ite_eq_left h]
+       exact b.row_order _ le
+-    · rw [if_neg h]
++    · rw [ite_eq_right h]
+       exact a.row_order _ le
+   inject := by
+     intro i hi
+     have le := s.join_le q r p hi
+     split at le <;> rename_i h
+-    · rw [if_pos h]
++    · rw [ite_eq_left h]
+       exact fun t u ht hu eq => b.inj t u ht hu
+         (q.inject _ le _ _ (b.inside t ht) (b.inside u hu) eq)
+-    · rw [if_neg h]
++    · rw [ite_eq_right h]
+       exact fun t u ht hu eq => a.inj t u ht hu
+         (s.inject _ le _ _ (a.inside t ht) (a.inside u hu) eq)
+   image := by
+     intro i hi
+     have le := s.join_le q r p hi
+     split at le <;> rename_i h
+-    · rw [if_pos h]
++    · rw [ite_eq_left h]
+       exact b.row_image _ le
+-    · rw [if_neg h]
++    · rw [ite_eq_right h]
+       exact a.row_image _ le
+   cyclic := false
+ 
+--- a/own/StaggerBoundary.lean
++++ b/own/StaggerBoundary.lean
+@@ -47,7 +47,7 @@
+   · rintro ⟨ne,h,g⟩
+     refine ⟨k,hk,rfl,ne,?_⟩
+     rw [mid] at h g
+-    rw [endEq, zone, zone, if_neg g, if_neg h]
++    rw [endEq, zone, zone, ite_eq_right g, ite_eq_right h]
+     omega
+ 
+ 
+--- a/own/StaggerExact.lean
++++ b/own/StaggerExact.lean
+@@ -14,7 +14,7 @@
+   | succ b ih =>
+     by_cases same : a = b+1
+     · rw [same]
+-    rw [zone,if_neg (none _ (by omega) (by omega)),Nat.add_zero]
++    rw [zone,ite_eq_right (none _ (by omega) (by omega)),Nat.add_zero]
+     exact ih (by omega) fun j hj l => none j hj (by omega)
+ 
+ /-- No possible run can contain more cells than there are residues. -/
+--- a/own/StaggerSystem.lean
++++ b/own/StaggerSystem.lean
+@@ -35,7 +35,7 @@
+     R.skip a < (winners B a).size ∧
+       (winners B a).atIdx (R.skip a) = (R.omitIndex a).val := by
+   have ok := (R.omitted a _ _ h).1
+-  rw [skip,dif_pos ok]
++  rw [skip,dite_eq_left ok]
+   exact ((winners_spec B a _).mpr ok).choose_spec
+ 
+ variable [LT X] [Std.IsLinearOrder X] [Std.LawfulOrderLT X] [Field X] [OrderedRing X]
+@@ -117,7 +117,7 @@
+       rfl
+     have sk : D.atlas.span b i = span a.2 r k L := by
+       change (D.place false).length b i = _
+-      rw [Placement.length,dif_pos hi]
++      rw [Placement.length,dite_eq_left hi]
+       rfl
+     rw [sk,len, and_iff_right hi]
+     refine (winners_spec B a k).trans ?_
+--- a/own/Tiles.lean
++++ b/own/Tiles.lean
+@@ -83,7 +83,7 @@
+   refine ⟨C.a,C.first,?_⟩
+   have ex : ∃ D : Component T M, D.a = C.a := ⟨C,rfl⟩
+   unfold lookup
+-  rw [dif_pos ex]
++  rw [dite_eq_left ex]
+   exact congrArg some ((Classical.choose ex).by_left C (Classical.choose_spec ex))
+ 
+ def grid := T.grid C.dir C.a C.move

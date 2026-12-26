@@ -1,0 +1,24 @@
+Selected declarations in the solution theorem export
+MISR.Statement.weighted_misr present
+MISR.Integration.Weighted.ptas present
+MISR.Integration.Weighted.machine present
+MISR.Integration.Weighted.poly_capped_width present
+MISR.Integration.Weighted.header_time present
+MISR.Integration.Weighted.guarantee present
+MISR.Integration.Weighted.grid present
+MISR.Integration.Weighted.grid_exact present
+MISR.Integration.Weighted.representatives present
+MISR.Integration.Weighted.segments present
+MISR.Integration.Global.quantitative present
+MISR.Integration.Global.deferred present
+Lax610153Proofs.weighted_segments present
+Lax610153Proofs.fast_local_cuts present
+Lax610153Proofs.disk_recursion present
+Lax610153Proofs.capped_rectangle_guarantee_of_valid present
+Lax610153Proofs.capped_table_time_of_ranked_proper present
+Lax610153Proofs.stack_compile present
+Lax610153Proofs.decode_answer present
+Lax610153Proofs.execute_ok present
+Lax610153Proofs.execute_sound present
+Original closed binary theorem in this export: False
+Original fast segment bound in this export: False

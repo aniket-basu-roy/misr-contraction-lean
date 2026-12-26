@@ -1,0 +1,207 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\usepackage[left=23mm,right=23mm,top=23mm,bottom=22mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={A singly exponential boundary bound for segment dissections}]{hyperref}
+\definecolor{ink}{HTML}{172F47}
+\definecolor{blue}{HTML}{006A72}
+\definecolor{pale}{HTML}{EAF4F4}
+\definecolor{grayblue}{HTML}{475D70}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\righthyphenmin=3\lefthyphenmin=3
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{blue}MISR\quad/\quad PROOF CHECKPOINT}
+\fancyhead[R]{\sffamily\small\color{grayblue}26 December 2026}
+\fancyfoot[L]{\sffamily\small\color{grayblue}Segment dissection\quad$\cdot$\quad Lean 4.33.0}
+\fancyfoot[R]{\sffamily\bfseries\small\color{blue}\thepage\ / 3}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\heading}[1]{\par\addvspace{6pt}{\sffamily\bfseries\large\color{blue}#1\par}\nobreak}
+\newcommand{\topic}[1]{{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #1\par}}
+\newcommand{\code}[1]{{\small\ttfamily\color{blue}#1}}
+\newcommand{\refs}[1]{{\small\raggedright\color{grayblue}#1\par}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\note}[1]{\par\begingroup\setlength{\fboxsep}{9pt}%
+  \colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\titleline{A singly exponential boundary bound\\for segment dissections}
+
+\heading{Problem and scope}
+\topic{Theorem (proved).} For every real $\eps>0$, there is a single integer width $W$ that
+works for every proper closed axis-parallel rectangular frame and every finite
+family $V$ of positive-length, closed horizontal or vertical segments strictly
+inside it. Assume pairwise disjointness, including endpoints, and distinct
+supporting lines for parallel segments. Endpoint coordinates may tie.
+
+\note{There is a finite dissection tree and a subset $T\subseteq V$ whose
+segments lie in the interiors of distinct leaves, with
+\[
+ |T|\ge (1-\eps)|V|,\qquad
+ W\le 2^{156\,545\,928\,k},\qquad
+ k=\max\!\left\{3,\left\lceil\frac{1}{64\eps}\right\rceil\right\}.
+\]
+\code{MISR.Statement.explicit\_width}\quad in \code{ExplicitWidth.lean}}
+
+The frame is the root. A region is a finite union of closed proper axis-parallel
+rectangles. Children cover their parent and have pairwise disjoint interiors.
+At a split, the sides of the parent and \emph{all} children together cost at
+most $W$. Each leaf costs at most $W$. A point contact contributes two corner
+incidences. The definition allows holes and disconnected regions.
+
+\topic{What changed.} The previous checkpoint assumed
+\code{DeferredInstallation} for dense assignments. The new proof constructs the
+layers and composes the successive rounds. In \code{SegmentComplete.lean},
+\code{Global.deferred} discharges this assumption. The theorem
+\code{MISR.Statement.segment\_dissection} then proves the uniform
+$2^{O(1/\eps)}$ assertion for $0<\eps\le1$.
+
+\heading{Counterexamples}
+\topic{A clipped cycle need not be a whole regular cycle.}
+Take first-row times $U=[0,2)$ and require an increasing order automorphism
+$h$ to agree with $x\mapsto x+1$ on $[0,1)$. Translation is an example of such a map.
+Every extension has $h(0)=1$ and $h(1)\ge2$, since $h([0,1))=[1,2)$.
+No point of $U$ maps to $0$. A moving block of width $s$ through $0$ contains
+$s$ consecutive iterates. If the base were closed under such blocks, $0$
+would have to be first, so $s\ge3$ would force $h^2(0)\in U$, a contradiction.
+See \code{clipped\_width} in \code{RenderShort.lean}.
+
+\topic{Repair.} Keep the union of complete coarse blocks as the center.
+An interval can clip at most two other blocks, one at either end. Subdivide
+each clipped block into at most $s$ native phase pieces, keeping every uncut
+authorized return and every uncut ordinary adjacency. An empty center is allowed.
+
+\topic{Why $s$ pieces suffice.}
+Number the coarse cells from $0$ to $s-1$ in orbit order. Use the disjoint
+native phase intervals in the clip and treat uncovered points as singletons.
+Give each such set its minimum rank $j$, except that a set reaching rank
+$j+2$ or higher gets $j+1$. These labels are monotone in orbit order,
+so each label defines one interval. An interior label belongs to its phase
+alone. Every other label groups only two adjacent ranks, precluding two
+successive returns. The first case lifts by its phase, the second by
+single-return permission. An authorized return stays in one native phase.
+
+\refs{Lean references.\quad \code{firstTilesClip}, \code{Mount.subdivisionClip} and \code{carve}.}
+\newpage
+\titleline{From cyclic slots to one physical layer}
+\heading{Proved statements}
+Fix an integer $k\ge3$. Set $m=1024k$, $s=m^2$ and $a=2^m$.
+A physical vertex is a panel and a level. It has two ports, interchanged
+by a switch. A walk follows matched edges, switching ports at each intermediate
+vertex. If $r\ge1$ versions permit the same walk $w$, the simultaneous
+invariant gives $|w|+1\le2^{m-r}$. In particular, $a$ bounds the row
+count of a live list and the lengths needed below.
+
+\topic{Disjoint supports and lifting.}
+Each live cyclic slot stores its center and a reversible relation on the
+clipped ends. At a vertex on a clipped edge, unique row ownership recovers
+the row and its base parameter. That parameter lies outside the center.
+Two consecutive edges meet at the same vertex, so they recover the same
+parameter there, hence the same clipped block. The native subdivision
+lifts walks within that block to the installed table. This also works at
+singleton endpoints. Distinct slots have disjoint vertices, and no ordinary
+path row belongs to a cyclic slot. Induction along a nonempty walk therefore
+keeps it in one supporting relation. A one-edge lift puts every path edge
+in the common matching. Longer lifts give the length bound above.
+
+\topic{Assembly, including isolated vertices.}
+Overlay the departure bands of the path relation and the bands occupied
+by the centers, testing membership at both ports. Within each cell the
+two stop tests are constant. On a departure band the target panel and
+port are constant, since the chart gives such targets and the matching
+makes each unique. Remove all cells occupied by centers. The remaining
+cells cover \emph{every} other vertex, even if both ports stop. Following
+the paths up to length $a$ tiles this complement by strips, with isolated
+vertices represented by one-row strips. Merge this tiling with the
+nonempty centers. A center with no edges still owns its vertices.
+The two supports partition the physical layer, so each vertex has one
+owner. Centers store the entire inherited permission table. Path and
+center walks both lift, also in reverse.
+
+\topic{One reconstruction after all rounds.}
+In one version let $p$ count live lists, $r_0$ their rows and $f\le p$
+the nonempty centers. Each of at most $2s$ end pieces per cyclic slot
+needs at most $2a$ departure bands. Indeed, on a piece $J$ the last departure
+uses $J\cap h^{-1}(J)$ and the first arrival uses $J\cap h(J)$. The other
+rows use $J$. All these sets are intervals because $h$ is increasing.
+The ordinary paths need at most
+$2r_0$. The panel count is at most $r_0$ by ownership of each panel's
+lowest level. Thus, with $z=2r_0+4sap$, the number of output lists is at most
+\[
+ (a+1)\bigl(24(z+2fa)+6r_0\bigr)+f .
+\]
+Here $2fa$ pays for both copies of each center row and $a+1$ for forward
+windows. If $S$ is the total list count over versions before assembly,
+$\sum r_0\le aS$. Substitution using $m\le a$ and $s\le a^2$ bounds the
+combined output by $a^{13}S$, with no additive charge for ambient arcs.
+
+\refs{Lean references.\quad \code{EndOpen.lean}, \code{Pieces.lift},
+\code{overlay\_tile}, \code{Sewing.assemble}, \code{Sewing.tight} and
+\code{Pieces.stage}.}
+\newpage
+\titleline{Loss, scale growth and the final width}
+\topic{Round accounting.}
+For $N$ pending identifiers write $C,I,D,N'$ for common cuts, interiors,
+selected exterior pairs and the still pending. These partition the $N$
+identifiers. Averaging gives $mC\le N$, and priority selection gives $N'\le2D$.
+One shift per slot cuts at most a $1/s$ fraction of its eligible hits.
+An identifier hits at most one slot per version, so the total trim count is
+at most $mI/s=I/m$. With ordinary omissions the total charge $q$ satisfies
+\[
+ q\le mC+2(I+D)+I\le5(N-N'),\qquad N'\le2N/3 .
+\]
+Losing decisions carry the same physical pairs into the next round.
+After $t=2(\lfloor\log_2m\rfloor+1)$ rounds, $mN_t\le N_0$.
+Summing and paying for the tail gives $\sum_{j<t}q_j+mN_t\le6N_0$.
+
+\topic{One reserved version.}
+A moving return with ordered birth family $P$ and physical boundary
+label $\lambda$ reserves $P[\lambda\bmod |P|]$ using zero-based indices.
+Away from this version, a resolved, uncut, nonomitted internal return
+is authorized or stationary. Fixed fibers stay in the center. Rebuilds
+copy old cyclic rows and tables. Intact transfers transport both ports
+injectively, retaining the original numbering and seed even when the
+seed itself lies outside the new interval. Reversal reads the same
+label. The reserve is paid once per newly assigned identifier.
+
+For $d$ assignments and $b$ spines the dense step thus costs at most
+$7d+64mb$ across versions, including panel discards. The inexpensive
+case uses the direct transfer estimate. For $n=|V|$ the scale induction
+gives $2\,\mathrm{loss}\le14n+\sigma$ with spine charge $\sigma\le2n$.
+One version loses at most $8n/m=n/(128k)$. Grouping and gluing give
+total loss at most $n/(64k)$.
+
+\topic{Width and endpoint ties.}
+With previous size $Q$, the initial padded count is at most
+$a^{17}(Q+b)$. The rounds together cost a factor $a$, assembly $a^{13}$
+and conversion to rows $a$. Their product fits $(msa)^{32}(Q+b)$.
+Since $msa\le2^{1057k}$, the ratio $L=2^{1057\cdot8712k}$ meets the
+scale conditions. The tree costs $L^{17}=2^{156\,545\,928k}$.
+Extend endpoints inside disjoint open neighborhoods to remove coordinate
+ties, keeping supports fixed. Every original segment lies in its extension,
+so the same leaves and indices work without further loss.
+The choice on page 1 gives $1/(64k)\le\eps$.
+
+\refs{Lean references.\quad \code{reserve\_hit}, \code{State.run},
+\code{RenderedWork.growth}, \code{DeferredStep.powers},
+\code{segment\_bound\_of\_scales} and \code{Global.quantitative}.}
+
+\heading{Conjectures}
+No conjecture is required for this segment theorem.
+\heading{Unresolved dependencies}
+None for the stated result. The weighted rectangle reduction and runtime
+are outside its scope.
+\heading{Decisive next proof step}
+For the rectangle application, instantiate the weighted reduction at
+the new width and verify its accuracy and boundary hypotheses.
+
+\refs{Verification.\quad All 30 new modules passed import-based kernel replay.
+The audits checked 963 integration and 2,033 original declarations.
+The proof builds on \href{https://hexagonmath.org/2612.07260v1}{S.~Kisfaludi-Bak,
+\emph{A PTAS for Maximum-Weight Independent Set of Rectangles}} and
+\href{https://github.com/kbsandor/RectangleIndependentSet/tree/5efe45791efa80dfa1f3fb14acf38370afbe6f3f/Rectangles}{Lax 610153, revision \texttt{5efe4579}}.}
+\end{document}

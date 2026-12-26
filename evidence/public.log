@@ -1,0 +1,104 @@
+MISR.Integration.Weighted.grid (k : ℕ) (hk : 0 < k) :
+  Lax610153.Dissection.GridDissectionBound (1 / ↑k) (MISR.Integration.width (k + 2))
+MISR.Integration.Weighted.poly_capped_width {I : Type} {d : Lax610153.Computing.Ctx I} {n k : I → ℕ}
+  (pn : Lax610153.Computing.Poly d n) (pk : Lax610153.Computing.Poly d fun i => min (n i + 1) (k i)) :
+  Lax610153.Computing.Poly d fun i => min (n i + 1) (MISR.Integration.width (k i + 2))
+MISR.Integration.Weighted.machine :
+  ∃ p d,
+    0 < d ∧
+      ∀ {n : ℕ} (ε : ℚ) (a : Bool) (B : Fin n → Lax610153.Ranking.Box ℚ) (w : Fin n → ℚ),
+        0 < ε →
+          (∀ (i : Fin n), Lax610153.Definitions.proper (Lax610153.Ranking.rankBox a B i)) →
+            (∀ (i : Fin n), 0 ≤ w i) →
+              have W := MISR.Integration.width (Lax610153.BinaryTime.accuracy ε + 2);
+              have fuel := Lax610153.BinaryTime.allowance d n W (Lax610153.BinaryTime.inputLength ε B w);
+              ∃ y t,
+                Lax610153.Computing.Rep (Lax610153.FastTime.select W a B w) y ∧
+                  Lax610153.BitStacks.execute fuel p
+                        (Lax610153.BitStacks.initial (Lax610153.BitTree.bits (Lax610153.BinaryTime.input ε a B w))) =
+                      some (Lax610153.BitStacks.initial (Lax610153.BitTree.bits y), t) ∧
+                    t ≤ fuel
+MISR.Integration.Weighted.ptas :
+  ∃ p C d,
+    0 < C ∧
+      0 < d ∧
+        ∀ (ε : ℝ),
+          0 < ε →
+            ε < 1 →
+              have k := ⌈1 / ε⌉₊;
+              have δ := 1 / ↑k;
+              have W := MISR.Integration.width (k + 2);
+              ∀ {n : ℕ} (a : Bool) (B : Fin n → Lax610153.Ranking.Box ℚ) (w : Fin n → ℚ),
+                (∀ (i : Fin n), Lax610153.Definitions.validBox a (B i)) →
+                  (∀ (i : Fin n), 0 ≤ w i) →
+                    have S := Lax610153.FastTime.select W a B w;
+                    have N := Lax610153.MainTime.instanceLength B w;
+                    have fuel := Lax610153.BinaryTime.allowance d n W (Lax610153.BinaryTime.inputLength δ B w);
+                    ∃ y t,
+                      Lax610153.BitDecoder.decodeAnswer n (Lax610153.BitTree.bits y) = some S ∧
+                        Lax610153.BitStacks.execute fuel p
+                              (Lax610153.BitStacks.initial
+                                (Lax610153.BitTree.bits (Lax610153.BinaryTime.input δ a B w))) =
+                            some (Lax610153.BitStacks.initial (Lax610153.BitTree.bits y), t) ∧
+                          t ≤ max n 2 ^ 2 ^ (C * k) * (N + 2) ^ d ∧
+                            Lax610153.Definitions.Independent a B S ∧
+                              ∀ (U : Lax610153.Definitions.Family n),
+                                Lax610153.Definitions.Independent a B U →
+                                  (1 - ε) * ↑(Lax263307.WeightedIndependentSet.weight w U) ≤
+                                    ↑(Lax263307.WeightedIndependentSet.weight w S)
+MISR.Statement.weighted_misr :
+  ∃ p C d,
+    0 < C ∧
+      0 < d ∧
+        ∀ (ε : ℝ),
+          0 < ε →
+            ε < 1 →
+              have k := ⌈1 / ε⌉₊;
+              have δ := 1 / ↑k;
+              ∀ {n : ℕ} (a : Bool) (B : Fin n → Lax610153.Ranking.Box ℚ) (w : Fin n → ℚ),
+                (∀ (i : Fin n), Lax610153.Definitions.validBox a (B i)) →
+                  (∀ (i : Fin n), 0 ≤ w i) →
+                    have N := Lax610153.MainTime.instanceLength B w;
+                    have limit := max n 2 ^ 2 ^ (C * k) * (N + 2) ^ d;
+                    have start :=
+                      Lax610153.BitStacks.initial (Lax610153.BitTree.bits (Lax610153.BinaryTime.input δ a B w));
+                    ∃ out S t,
+                      Lax610153.BitStacks.Runs p start (Lax610153.BitStacks.initial out) t ∧
+                        Lax610153.BitStacks.execute limit p start = some (Lax610153.BitStacks.initial out, t) ∧
+                          t ≤ limit ∧
+                            Lax610153.BitDecoder.decodeAnswer n out = some S ∧
+                              Lax610153.Definitions.Independent a B S ∧
+                                ∀ (U : Lax610153.Definitions.Family n),
+                                  Lax610153.Definitions.Independent a B U →
+                                    (1 - ε) * ↑(Lax263307.WeightedIndependentSet.weight w U) ≤
+                                      ↑(Lax263307.WeightedIndependentSet.weight w S)
+'MISR.Statement.weighted_misr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MISR.Integration.Weighted.ptas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MISR.Integration.Weighted.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MISR.Integration.Weighted.machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+MISR.Integration.Weighted.rational_ptas :
+  ∃ p C d,
+    0 < C ∧
+      0 < d ∧
+        ∀ (ε : ℚ),
+          0 < ε →
+            ε < 1 →
+              have k := ⌈1 / ε⌉₊;
+              ∀ {n : ℕ} (a : Bool) (B : Fin n → Lax610153.Ranking.Box ℚ) (w : Fin n → ℚ),
+                (∀ (i : Fin n), Lax610153.Definitions.validBox a (B i)) →
+                  (∀ (i : Fin n), 0 ≤ w i) →
+                    have S := Lax610153.FastTime.select (MISR.Integration.width (k + 2)) a B w;
+                    have limit := max n 2 ^ 2 ^ (C * k) * (Lax610153.BinaryTime.inputLength ε B w + 2) ^ d;
+                    have start :=
+                      Lax610153.BitStacks.initial (Lax610153.BitTree.bits (Lax610153.BinaryTime.input ε a B w));
+                    ∃ out t,
+                      Lax610153.BitStacks.Runs p start (Lax610153.BitStacks.initial out) t ∧
+                        Lax610153.BitStacks.execute limit p start = some (Lax610153.BitStacks.initial out, t) ∧
+                          t ≤ limit ∧
+                            Lax610153.BitDecoder.decodeAnswer n out = some S ∧
+                              Lax610153.Definitions.Independent a B S ∧
+                                ∀ (U : Lax610153.Definitions.Family n),
+                                  Lax610153.Definitions.Independent a B U →
+                                    (1 - ε) * Lax263307.WeightedIndependentSet.weight w U ≤
+                                      Lax263307.WeightedIndependentSet.weight w S
+'MISR.Integration.Weighted.rational_ptas' depends on axioms: [propext, Classical.choice, Quot.sound]

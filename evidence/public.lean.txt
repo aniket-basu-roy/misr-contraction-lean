@@ -1,0 +1,14 @@
+import WeightedRational
+import WeightedComplete
+#check MISR.Integration.Weighted.grid
+#check MISR.Integration.Weighted.poly_capped_width
+#check MISR.Integration.Weighted.machine
+#check MISR.Integration.Weighted.ptas
+#check MISR.Statement.weighted_misr
+#print axioms MISR.Statement.weighted_misr
+#print axioms MISR.Integration.Weighted.ptas
+#print axioms MISR.Integration.Weighted.grid
+#print axioms MISR.Integration.Weighted.machine
+
+#check MISR.Integration.Weighted.rational_ptas
+#print axioms MISR.Integration.Weighted.rational_ptas

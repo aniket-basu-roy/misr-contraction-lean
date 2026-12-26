@@ -1,0 +1,75 @@
+version: v0.4
+project:
+  name: Synchronized Contraction for Rectangle Packing
+  authors: ["Aniket Basu Roy"]
+  responsible_maintainers: ["Aniket Basu Roy"]
+  license: Apache-2.0
+  description: >-
+    We prove the existence of one deterministic four-stack binary program
+    for maximum-weight independent set of rectangles. With k = ⌈1/ε⌉,
+    it returns a feasible family of weight at least (1−ε) times the optimum
+    using at most max(n,2)^(2^(C k)) (N+2)^d primitive steps for absolute
+    positive integers C and d. Here n counts the rectangles and N measures
+    their binary coordinate and weight data with row overhead. The input
+    specifies the contact convention and includes the rational header 1/k.
+    The proof combines a strengthened segment dissection with a verified
+    weighted reduction, dynamic programming and binary compilation.
+classification:
+  arxiv: [cs.CG, cs.DS]
+  msc2020: ["52C45", "68U05", "68W25"]
+sources:
+  - title: A PTAS for Maximum-Weight Independent Set of Rectangles
+    authors: ["Sándor Kisfaludi-Bak"]
+    type: paper
+    id: https://hexagonmath.org/2612.07260v1
+    relationship: adapts
+    note: >-
+      This result sharpens the accuracy dependence in the unweighted
+      segment-dissection step. Synchronized contraction and staggered
+      permissions replace the original local ordering analysis. These
+      changes remove the logarithmic factor in the exponent of the
+      boundary estimate and the bit-time guarantee. The source's provenance statement credits
+      ChatGPT Astra 6.3 with the mathematical ideas in the source paper.
+related_formalizations:
+  - id: https://github.com/kbsandor/RectangleIndependentSet/tree/5efe45791efa80dfa1f3fb14acf38370afbe6f3f/Rectangles
+    relationship: builds-on
+    note: >-
+      The solution ports the needed part of Lax 610153, including the
+      geometric refinement, weighted reduction and binary machine proofs. The region, corner
+      and segment conventions in the independent statement follow that
+      development. SpecLink proves the equivalence of the statements.
+      The upstream Lean project credits GPT-6.3 Astra and GPT-6.2 Sol.
+  - id: https://github.com/EdouardBonnet/lax-263307/blob/68b2d26aa2075e2ef80fd9d355ea748d2a818fd1/concepts/Lax263307/WeightedIndependentSet.lean
+    relationship: builds-on
+    note: >-
+      The imported development also uses the weighted-independent-set
+      definitions from Lax 263307, credited to Édouard Bonnet, Codex 6
+      and Codex 6.1. The source and attribution are under laxdep.
+automation:
+  methods:
+    - method: agent
+      tool_setup: OpenAI ChatGPT and Codex
+      notes: >-
+        The human author set the research direction and requested specific
+        proofs and adversarial checks. AI agents contributed mathematical
+        arguments, developed and integrated the Lean proofs, debugged
+        builds, and prepared the statement and supporting documentation.
+review:
+  status: unchecked
+  notes: >-
+    Lean checks and automated axiom audits are recorded separately.
+    No independent human review is asserted here.
+scope: >-
+  The compared theorem MISR.Statement.weighted_misr quantifies one
+  program and two constants before all real tolerances in (0,1), all
+  input sizes, and all indexed rational boxes with nonnegative rational
+  weights. For closed disjointness it permits segments and points.
+  Interior disjointness requires positive sides. The specification gives
+  both the charged runs relation and the fuelled interpreter, decodes the
+  output bits, and compares the weight to every feasible family.
+known_gaps: >-
+  The theorem uses the explicit four-stack binary model. It makes no
+  assertion about a separate Turing machine simulation, an optimized
+  implementation, or practical values of the constants. A real tolerance
+  specifies the rational header. Reading an arbitrary real is outside
+  this model.

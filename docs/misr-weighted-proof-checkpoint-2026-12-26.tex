@@ -1,0 +1,346 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\usepackage[left=23mm,right=23mm,top=23mm,bottom=22mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={A faster PTAS for maximum-weight independent set of rectangles}]{hyperref}
+\definecolor{ink}{HTML}{172F47}
+\definecolor{blue}{HTML}{006A72}
+\definecolor{pale}{HTML}{EAF4F4}
+\definecolor{grayblue}{HTML}{475D70}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\righthyphenmin=3\lefthyphenmin=3
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{blue}MISR\quad/\quad PROOF CHECKPOINT}
+\fancyhead[R]{\sffamily\small\color{grayblue}26 December 2026}
+\fancyfoot[L]{\sffamily\small\color{grayblue}Weighted rectangles\quad$\cdot$\quad Binary running time}
+\fancyfoot[R]{\sffamily\bfseries\small\color{blue}\thepage\ / \pageref{lastpage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\heading}[1]{\par\addvspace{6pt}{\sffamily\bfseries\large\color{blue}#1\par}\nobreak}
+\newcommand{\topic}[1]{{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #1\par}}
+\newcommand{\code}[1]{{\small\ttfamily\color{blue}#1}}
+\newcommand{\refs}[1]{{\small\raggedright\color{grayblue}#1\par}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\note}[1]{\par\begingroup\setlength{\fboxsep}{9pt}%
+  \colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\sel}{\mathsf{select}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\bb}{\max\{n,2\}}
+\newcommand{\wt}[1]{w(#1)}
+\newcommand{\Lax}{\href{https://github.com/kbsandor/RectangleIndependentSet/tree/5efe45791efa80dfa1f3fb14acf38370afbe6f3f/Rectangles}{Lax 610153}}
+\titleline{A faster PTAS for maximum-weight\\independent set of rectangles}
+\heading{Problem and scope}
+Given $n\in\mathbb N$ indexed axis-parallel rectangles $B_i$ with rational endpoints and
+nonnegative rational weights $w_i$, maximize $\wt{S}=\sum_{i\in S}w_i$ over
+independent sets $S$. Distinct indices may describe coincident rectangles.
+The Boolean input $a$ selects one of two conventions.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\hline
+\textbf{Flag} & \textbf{Required disjointness} & \textbf{Valid rectangles}\\
+\hline
+True & Open interiors are disjoint & Both side lengths positive\\
+False & Closed rectangles are disjoint & Nonnegative side lengths\\
+\hline
+\end{tabular}
+\end{center}
+
+\note{\topic{Theorem.} One deterministic four-stack binary program $p$ and
+absolute positive integers $C,d$ suffice for all valid inputs and all
+real $0<\eps<1$. Write
+\[
+ k=\ceil{1/\eps},\qquad \delta=1/k\in\mathbb Q,\qquad r=k+2,\qquad
+ W=2^{1\,197\,115\,920\,r}.
+\]
+For every valid input, running $p$ on the encoding of $(\delta,a,B,w)$
+returns a decodable independent set $S=\sel(W,a,B,w)$ satisfying
+\[
+ \wt{S}\ge(1-\eps)\wt{U}\quad\text{for every independent }U.
+\]
+The actual number of binary stack operations is at most
+\[
+ \boxed{\displaystyle (\bb)^{\,2^{Ck}}\,(N+2)^d,}
+\]
+where $N$ is the instance length excluding the accuracy header.
+This covers $n=0,1$ and instances of zero total weight.}
+
+\topic{Rational input.}
+For $0<\eps<1$ rational, \code{Weighted.rational\_ptas} accepts $\eps$
+itself on the tape. It guarantees the same selection and approximation,
+counting the full bit length of $\eps$ in $N$. See \code{WeightedRational.lean}.
+
+\heading{What changes from the earlier results}
+Kisfaludi-Bak's binary theorem gives an exponent of $n$ of the form
+$2^{O(k\log k)}$ for both contact conventions. Here the exponent is
+$2^{O(k)}$. Setting all weights to one gives the same dependence for the
+cardinality problem. Optimality of the dependence on $k$ remains open.
+
+The earlier segment checkpoint supplied a dissection of disjoint segments
+with a smaller boundary budget. The new step uses that budget to isolate
+weighted rectangles and computes the corresponding width inside a uniform
+binary program. The algorithm never needs the comparison family $U$, its
+segment dissection or its auxiliary copies as input.
+
+\refs{Main declaration\quad \code{MISR.Integration.Weighted.ptas}.\\
+External statement\quad \code{MISR.Statement.weighted\_misr}.\\
+Comparison\quad \code{faster\_rectangle\_time\_of\_valid} in \Lax,
+\code{ClosedTheorems.lean}. The selector is \code{Lax610153.FastTime.select}.}
+\newpage
+\titleline{From segments to weighted shells}
+\heading{Proved statements}
+\topic{1.\ Ranking preserves the objective.}
+On each axis, sort endpoints by coordinate, endpoint type and index.
+At a tie, place ends before starts when touching is allowed, and starts
+before ends for closed rectangles. Replace each coordinate occurrence by
+its rank. A strict gap on the rank grid is equivalent to the required
+one-dimensional separation in the original input. In the closed case a
+tied start precedes its own end, so even a point becomes a proper ranked box.
+The independent index sets are unchanged, as are their weights.
+
+\topic{2.\ The segment input.}
+Use $r=k+2>2$, $\rho=1/(64r)$ and
+\[
+ m=1024r,\qquad s=m^2,\qquad
+ L=2^{1057\cdot8712\,r},\qquad P=L^{17}=2^{156\,545\,928\,r}.
+\]
+The segment construction maintains $m$ versions of a system of path
+and cyclic strips. If $j\ge1$ versions permit a walk, its length is at
+most $2^{m-j}-1$. When a transfer clips the ends of a cycle, subdividing
+each end at the original phase boundaries lets every new walk lift to
+the old strips. This preserves the length bound across scales.
+
+The resulting cap on rows lets us replace $ms(20s^3)^m$ in the original
+scale calculation by $ms2^m$. Since $m\le 2^{11r}$,
+\[
+  ms2^m=m^3\,2^m\le 2^{(33+1024)r}=2^{1057r},
+  \qquad (ms2^m)^{8712}\le L.
+\]
+Averaging across versions bounds the loss in one version by $8/m$.
+Grouping and gluing bring the loss to at most $16/m=\rho$. Thus the
+segment theorem isolates at least a $1-\rho$ fraction of any admissible
+unweighted segment family at budget $P$.
+
+The precise input here consists of pairwise disjoint, positive-length closed
+axis-parallel segments strictly inside a proper rectangular frame. Parallel
+segments have distinct supports. The upstream hypothesis \code{Free}
+implies these conditions by its two projection tests. Each retained
+segment lies in the interior of its own leaf. A split pays for the sides
+of the parent and all its children together. Each leaf pays for its own
+sides. This first tree may have regions with holes or multiple components.
+
+\topic{3.\ Passing to weights.}
+Fix any independent comparison family on the rank grid and discard its
+zero-weight indices. Call the remaining set $V$. Enclose its boxes strictly
+in pairwise disjoint rectangular shells inside the frame. Perturb the shell
+coordinates so that either choice of central horizontal or vertical segment
+per shell gives an admissible family.
+
+For each orientation choice, clear the weight denominators by a common
+positive multiplier $D$. Place $D w_i$ disjoint ordered copies of each
+representative. If $T$ contains exactly the indices with a retained copy,
+then
+\[
+ D\wt{T}\ \ge\ \#\{\text{retained copies}\}\ \ge\ (1-\rho)D\wt{V}.
+\]
+Select one retained copy per index of $T$. The copy construction preserves
+the order needed to restore the representatives by increasing coordinate
+homeomorphisms fixing the frame as a set. These maps preserve corner
+counts and interior containment. Thus the same budget $P$ works for weights,
+even if the number of copies is enormous.
+
+\refs{Proofs\quad \code{Global.quantitative}, \code{Weighted.segments} and
+\code{ImprovedScales.lean}. Upstream\quad \code{make\_shells},
+\code{free\_representatives}, \code{weighted\_selection} and \code{weighted\_segments}.}
+\newpage
+\titleline{Controlling the loss at every cut}
+\topic{4.\ Choose the representatives.}
+Group the positive weights by $2^j\le w_i<2^{j+1}$, $j\in\mathbb Z$.
+In one class, consider windows of $\ell$ consecutive shells met along a
+horizontal or vertical line. A window is bad if fewer than a quarter of
+the representatives are perpendicular to the line. The two-direction
+averaging lemma chooses orientations simultaneously so that the union $A$
+of all bad windows satisfies $\wt{A}\le\rho\wt{V}$. It uses
+\[
+ 8\le\ell\le2048(\lfloor\log_2 r\rfloor+1),
+ \qquad 8\ell^2e^{-\ell/8}\le\rho.
+\]
+Each axis has at most $2h\ell$ windows in a class of $h$ shells.
+The bad-window probability is at most $e^{-\ell/8}$. Accounting for the
+$\ell$ shells per window and the factor of two between weights in one
+class gives the displayed tail bound. Now apply the weighted segment theorem
+to these orientations. For the exceptional set $E=(V\setminus T)\cup A$
+we have $\wt{E}\le 2\rho\wt{V}$.
+
+\topic{5.\ Protect the heavy crossings.}
+Put $b=(P+3)^2+1$ and $q=100b\ell r$. The local disk-cut theorem groups
+the crossed shells $H$ into at most $3b$ disjoint runs. A straight passage
+through each run spans the shells it meets and hits at most one isolated
+representative. A corridor split can have no crossings. For a balanced
+cut, protect the $q$ heaviest shells, or all of $H$ if $|H|<q$. Let $D'$
+be the protected set. The cut permits detours around $D'$.
+
+Let $\mu$ be the largest unprotected weight, or zero if none remains.
+Within a run $X$, every class of size at least $4\ell$ has at least
+one eighth of its members in $E$ by the passage lemma. Its weight is
+at most $16$ times the exceptional weight in that class. Each shorter
+class has fewer than $4\ell$ members. Summing its unprotected weight
+over dyadic scales up to $\mu$ gives at most $16\ell\mu$ per run.
+Since $q\mu\le\wt H$, disjointness gives
+\[
+ \wt{H\setminus D'}\le 16\wt{H\cap E}+48b\ell\mu
+ \le 16\wt{H\cap E}+\frac{\wt H}{2r}.
+\]
+
+\topic{6.\ Pay only once.}
+A shell is fresh if it lies wholly in the interior of the current
+disk. Every shell of $H$ is fresh and has a point outside the interiors of
+all children. Its allowance therefore disappears from the child potentials.
+Different children have disjoint interiors, so their potentials cannot
+count any shell twice. Recursion decreases the current family size or,
+at equal size, the side count. For the isolated index set $Z\subseteq V$,
+the total charge satisfies
+\[
+ \wt V-\wt Z\le16\wt E+\frac{\wt V}{2r}
+ \le \left(\frac{32}{64r}+\frac1{2r}\right)\wt V=\frac{\wt V}{r}.
+\]
+
+\topic{7.\ Check the boundary budget.}
+Since $L\ge\max\{300000,r\}$, we have $\ell\le L^2$, $b\le L^{35}$
+and $1+100\ell r\le L^4$. Each split and each leaf therefore fit
+\[
+ 300000(b+q)^2\le L(L^{35}L^4)^2=L^{79}\le L^{130}=W.
+\]
+The ranked disk tree isolates whole boxes in distinct leaf interiors.
+Since $1/r\le1/k=\delta$, the same tree proves the required grid guarantee.
+
+\refs{Upstream\quad \code{choose\_directions}, \code{fast\_local\_cuts},
+\code{passage\_charge}, \code{disk\_recursion} and \code{allowance\_bound}.
+New parameters\quad \code{Weighted.grid\_exact} and \code{Weighted.grid}.}
+\newpage
+\titleline{Why one finite program suffices}
+\topic{8.\ From a comparison tree to an answer.}
+For a region $Q$ inside the frame, let $X(Q)$ contain all indices whose
+closed ranked boxes lie strictly inside $Q$. The finite description
+enumerator is exact for pairs $(X(Q),\mathrm{sides}(Q))$ with $X(Q)\ne\varnothing$ and
+side count at most $W$. A state retains the least side count for its set.
+
+The dynamic program considers singletons and unions of child answers.
+The children are nonempty proper subsets of the current state, pairwise
+disjoint and with no conflict edge between them. Their costs must sum to
+at most $W$. These tests imply feasibility, by induction on state size.
+The tabulation fills states by increasing cardinality and resolves weight
+ties deterministically using the sorted index lists.
+
+Every geometric comparison tree supplies choices of at least the weight
+it isolates. At a split, discard empty child states. The remaining states
+are compatible because child interiors are disjoint, and their minimum
+costs fit the side budget. If a child has the entire parent state, no other
+child has a nonempty state. Follow that child until a strict decrease or
+a leaf. At a leaf, a singleton choice suffices for the one isolated box.
+This proves the comparison bound. For the empty input the answer is empty.
+
+The actual table uses weights scaled by a positive common denominator.
+The grid guarantee holds for \emph{every} nonnegative rational weight vector,
+so it applies after scaling. Divide the comparison by the common factor
+and use $1/k\le\eps$ and nonnegativity to obtain
+\[
+  \wt S\ \ge\ (1-1/k)\wt U\ \ge\ (1-\eps)\wt U .
+\]
+
+\topic{9.\ Compute only the relevant width.}
+If $n<W$, the selector checks all subsets for independence and returns a
+best one. If $n\ge W$, it enumerates descriptions and runs the table.
+Consequently the machine needs only $\min\{n+1,W\}$. Write $M=n+1$ and
+$[z]_M=\min\{M,z\}$. The rational header recovers $k$ exactly. Starting with
+$k'=[k]_M$, compute
+\[
+ x_0=[2^{\,k'+2}]_M,\qquad x_1=[x_0^{1057}]_M,\qquad
+ x_2=[x_1^{8712}]_M,\qquad x_3=[x_2^{130}]_M .
+\]
+Positive powers commute with clipping the base before a final clip. If
+$k\ge M$, both width calculations already saturate because
+$\mathrm{width}(j+2)\ge j+2$. Hence $x_3=[W]_M$ in every case. Multiplying with a cap at each step avoids constructing the full width
+when $W>n+1$. If the caller supplies $\eps$ directly, the program instead
+starts with $k'=[\ceil{1/\eps}]_M$. The remaining operations are identical.
+
+\topic{10.\ Compile the table.}
+Write $J$ for the length including the accuracy header. The uniform
+tree program has evaluation cost at most $\sigma F^e$ for some
+fixed $e\in\mathbb N$, where
+\[
+ (\sigma,F)=\begin{cases}
+ (2^n,J+2)&n<W,\\
+ (1,n^W(J+2))&n\ge W .
+ \end{cases}
+\]
+Compiling to a binary stack program preserves the output.
+The compiler overhead fits the same bound with $d=e+6$ in place of $e$.
+
+
+\refs{Proofs\quad \code{Weighted.guarantee}, \code{Weighted.clamp\_width},
+\code{Weighted.poly\_capped\_width} and \code{Weighted.machine}.
+Upstream\quad \code{capped\_rectangle\_guarantee\_of\_valid},
+\code{capped\_table\_time\_of\_ranked\_proper} and \code{stack\_compile}.}
+\newpage
+\titleline{Binary cost and theorem boundaries}
+\topic{11.\ Encoding and execution.}
+For a reduced rational $u/v$ with $v>0$, let $b(u/v)$ count the sign
+and the binary magnitudes of $|u|$ and $v$, with at least one bit each.
+Then $N=1+n+\sum_i\mathrm{rowBits}(B_i,w_i)$, where a row sums $b$ over
+its four coordinates and weight. Set $J=N+b(\delta)$ and $n_*=\bb$.
+The input is a binary prefix tree containing unary $n$, the flag, $\delta$
+and the rows. The real $\eps$ specifies the guarantee externally.
+
+The compiler produces a finite program on four binary stacks, charging each
+push, pop and test, including the last loop test. It starts and finishes
+with all auxiliary stacks empty. The decoder reads one complete prefix
+tree and checks for duplicate and out-of-range indices. For a fixed $d>0$
+the machine theorem gives the execution bound
+\[
+ t\ \le\ \begin{cases}2^n(J+2)^d & n<W,\\
+ n^{dW}(J+2)^d & n\ge W.\end{cases}
+\]
+On the small branch $2^n\le n_*^{dW}$. Using $J+2\le n_*^{k+4}(N+2)$,
+$k+4\le W$ and $k+2\le3k$ gives, for $A=3\,591\,347\,760$,
+\[
+ W\le2^{Ak},\qquad d(W+k+4)\le 2^d\,2^{Ak+1}\le 2^{(A+d+1)k}.
+\]
+Thus $C=A+d+1$ works. The proof counts actual operations even though
+these numerical upper bounds are very large.
+
+\topic{12.\ Real accuracy.}
+\code{Weighted.ptas} specifies the exact selected set and runs the interpreter
+with the branch-dependent budget above. \code{MISR.Statement.weighted\_misr}
+exposes a run of length $t$ and a successful interpreter execution with
+$n_*^{2^{Ck}}(N+2)^d$ as fuel, producing the same output and time.
+The statement concerns a binary stack machine. It does not include a
+separate multitape simulation theorem.
+
+\heading{Conjectures}
+No conjecture is needed for this time bound. A polynomial exponent of
+$n$ in $1/\eps$ remains a stronger target.
+\heading{Counterexamples}
+A clipped cycle can fail to support a whole block of $s$ successive
+iterates. The segment proof subdivides each clipped end before lifting walks.
+\heading{Unresolved dependencies}
+None for the stated theorem. In Lean 4.35.0 all three theorems import
+with only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\heading{Decisive next proof step}
+No further proof step is required for the stated bound. Independent
+registry verification is a separate check.
+
+\refs{Sources\quad S.~Kisfaludi-Bak, \href{https://hexagonmath.org/2612.07260v1}{\emph{A PTAS for Maximum-Weight Independent Set of Rectangles}},
+\Lax\ (revision \texttt{5efe4579}, GPT-6.3 Astra and GPT-6.2 Sol).
+The weighted definitions originate in \href{https://laxarchive.org/lax-263307/}{Lax 263307}
+(É.~Bonnet, Codex 6 and Codex 6.1) for the \href{https://arxiv.org/abs/2610.16025v2}{Bonnet--Chang QPTAS}. See the segment checkpoint of
+26 December 2026 and \code{WeightedExponent.lean}, \code{WeightedTime.lean}.}
+\label{lastpage}
+\end{document}

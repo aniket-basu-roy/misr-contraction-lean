@@ -1,0 +1,786 @@
+name = "misrIntegration"
+version = "0.1.0"
+defaultTargets = ["WeightedComplete", "WeightedRational", "Root", "ExplicitWidth"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[require]]
+name = "roundAudit"
+path = "own"
+
+[[lean_lib]]
+name = "Lax263307"
+srcDir = "laxdep"
+leanOptions = {autoImplicit = false}
+
+[[lean_lib]]
+name = "Lax610153"
+srcDir = "kb/Rectangles/concepts"
+leanOptions = {autoImplicit = false}
+
+[[lean_lib]]
+name = "Lax610153Proofs"
+srcDir = "kb/Rectangles/proofs"
+leanOptions = {autoImplicit = false}
+
+[[lean_lib]]
+name = "ImprovedScales"
+
+[[lean_lib]]
+name = "ImprovedContraction"
+
+[[lean_lib]]
+name = "ImprovedInstallation"
+
+[[lean_lib]]
+name = "ImprovedRetention"
+
+[[lean_lib]]
+name = "OverlayCount"
+
+[[lean_lib]]
+name = "ImprovedRows"
+
+[[lean_lib]]
+name = "Bottleneck"
+
+[[lean_lib]]
+name = "ShadowSize"
+
+[[lean_lib]]
+name = "WalkInterface"
+
+[[lean_lib]]
+name = "LiveRows"
+
+[[lean_lib]]
+name = "NativeBridge"
+
+[[lean_lib]]
+name = "ReadLayer"
+
+[[lean_lib]]
+name = "EndTransfer"
+
+[[lean_lib]]
+name = "RealRound"
+
+[[lean_lib]]
+name = "Shadow"
+
+[[lean_lib]]
+name = "Idle"
+
+[[lean_lib]]
+name = "Ready"
+
+[[lean_lib]]
+name = "Drawings"
+
+[[lean_lib]]
+name = "Present"
+
+[[lean_lib]]
+name = "SharedScales"
+
+[[lean_lib]]
+name = "Thin"
+
+[[lean_lib]]
+name = "Dissection"
+
+[[lean_lib]]
+name = "Accuracy"
+
+[[lean_lib]]
+name = "Root"
+
+[[lean_lib]]
+name = "RealAccuracy"
+
+[[lean_lib]]
+name = "PathBound"
+
+[[lean_lib]]
+name = "MixedPrice"
+
+[[lean_lib]]
+name = "Classified"
+
+[[lean_lib]]
+name = "MixedBound"
+
+[[lean_lib]]
+name = "ReadCaps"
+
+[[lean_lib]]
+name = "PathLayer"
+
+[[lean_lib]]
+name = "PathLift"
+
+[[lean_lib]]
+name = "RingLayer"
+
+[[lean_lib]]
+name = "Merge"
+
+[[lean_lib]]
+name = "Assemble"
+
+[[lean_lib]]
+name = "DestinationSim"
+
+[[lean_lib]]
+name = "FreshMaps"
+
+[[lean_lib]]
+name = "Fresh"
+
+[[lean_lib]]
+name = "Destination"
+
+[[lean_lib]]
+name = "OpenedRows"
+
+[[lean_lib]]
+name = "OpenedPhaseLift"
+
+[[lean_lib]]
+name = "OpenedSeparation"
+
+[[lean_lib]]
+name = "OpenedLift"
+
+[[lean_lib]]
+name = "DestinationPermissions"
+
+[[lean_lib]]
+name = "OpenedDestination"
+
+[[lean_lib]]
+name = "ClockChecks"
+
+[[lean_lib]]
+name = "CutBase"
+
+[[lean_lib]]
+name = "CutRun"
+
+[[lean_lib]]
+name = "CutOrigin"
+
+[[lean_lib]]
+name = "CutPolicy"
+
+[[lean_lib]]
+name = "CutPrice"
+
+[[lean_lib]]
+name = "CutTiling"
+
+[[lean_lib]]
+name = "CutLift"
+
+[[lean_lib]]
+name = "CutLoss"
+
+[[lean_lib]]
+name = "CutBuild"
+
+[[lean_lib]]
+name = "CutDestination"
+
+[[lean_lib]]
+name = "CutIdentity"
+
+[[lean_lib]]
+name = "CutPairs"
+
+[[lean_lib]]
+name = "CutRetention"
+
+[[lean_lib]]
+name = "CutChart"
+
+[[lean_lib]]
+name = "CutBudget"
+
+[[lean_lib]]
+name = "CutExact"
+
+[[lean_lib]]
+name = "BirthInstalled"
+
+[[lean_lib]]
+name = "BirthTurn"
+
+[[lean_lib]]
+name = "BirthActual"
+
+[[lean_lib]]
+name = "BirthHistory"
+
+[[lean_lib]]
+name = "BirthRebuild"
+
+[[lean_lib]]
+name = "BirthWidth"
+
+[[lean_lib]]
+name = "BirthObstruction"
+
+[[lean_lib]]
+name = "BirthModel"
+
+[[lean_lib]]
+name = "BirthWindow"
+
+[[lean_lib]]
+name = "BirthFailure"
+
+[[lean_lib]]
+name = "BirthLedger"
+
+[[lean_lib]]
+name = "BirthVisit"
+
+[[lean_lib]]
+name = "BirthBudget"
+
+[[lean_lib]]
+name = "BirthRecover"
+
+[[lean_lib]]
+name = "BirthAutomatic"
+
+[[lean_lib]]
+name = "BirthResult"
+
+[[lean_lib]]
+name = "Mounted"
+
+[[lean_lib]]
+name = "CoordBetween"
+
+[[lean_lib]]
+name = "PhaseIntervals"
+
+[[lean_lib]]
+name = "PhaseJumps"
+
+[[lean_lib]]
+name = "RunGlue"
+
+[[lean_lib]]
+name = "PhaseInside"
+
+[[lean_lib]]
+name = "PhaseFit"
+
+[[lean_lib]]
+name = "ZoneRank"
+
+[[lean_lib]]
+name = "FirstTiles"
+
+[[lean_lib]]
+name = "ZonePartition"
+
+[[lean_lib]]
+name = "ShortLift"
+
+[[lean_lib]]
+name = "CommonTile"
+
+[[lean_lib]]
+name = "PhasePartition"
+
+[[lean_lib]]
+name = "PhaseSplit"
+
+[[lean_lib]]
+name = "ClipKeep"
+
+[[lean_lib]]
+name = "ClipPhase"
+
+[[lean_lib]]
+name = "ZoneCount"
+
+[[lean_lib]]
+name = "ZoneShrink"
+
+[[lean_lib]]
+name = "PhaseLift"
+
+[[lean_lib]]
+name = "PhaseBuild"
+
+[[lean_lib]]
+name = "PhaseDestination"
+
+[[lean_lib]]
+name = "StepLink"
+
+[[lean_lib]]
+name = "MakeMount"
+
+[[lean_lib]]
+name = "BirthPermit"
+
+[[lean_lib]]
+name = "BirthPermitTest"
+
+[[lean_lib]]
+name = "BirthPermitPacked"
+
+[[lean_lib]]
+name = "PhaseTransfer"
+
+[[lean_lib]]
+name = "PhaseSource"
+
+[[lean_lib]]
+name = "PhaseResult"
+
+[[lean_lib]]
+name = "StampPush"
+
+[[lean_lib]]
+name = "StampChain"
+
+[[lean_lib]]
+name = "StampBirth"
+
+[[lean_lib]]
+name = "ResChain"
+
+[[lean_lib]]
+name = "ResHistory"
+
+[[lean_lib]]
+name = "ResChart"
+
+[[lean_lib]]
+name = "StampChart"
+
+[[lean_lib]]
+name = "StampInstalled"
+
+[[lean_lib]]
+name = "StampMixed"
+
+[[lean_lib]]
+name = "PageTest"
+
+[[lean_lib]]
+name = "RenderPath"
+
+[[lean_lib]]
+name = "RenderStrip"
+
+[[lean_lib]]
+name = "RenderTiling"
+
+[[lean_lib]]
+name = "ResPins"
+
+[[lean_lib]]
+name = "IntactTransport"
+
+[[lean_lib]]
+name = "ResTable"
+
+[[lean_lib]]
+name = "ResSeal"
+
+[[lean_lib]]
+name = "ResFull"
+
+[[lean_lib]]
+name = "ResOpen"
+
+[[lean_lib]]
+name = "ResGap"
+
+[[lean_lib]]
+name = "ResFit"
+
+[[lean_lib]]
+name = "ResLayer"
+
+[[lean_lib]]
+name = "ResStore"
+
+[[lean_lib]]
+name = "RenderCycles"
+
+[[lean_lib]]
+name = "RenderNative"
+
+[[lean_lib]]
+name = "PartialGeometry"
+
+[[lean_lib]]
+name = "PartialRank"
+
+[[lean_lib]]
+name = "PartialLift"
+
+[[lean_lib]]
+name = "PartialSplit"
+
+[[lean_lib]]
+name = "RealPLCoreSides"
+
+[[lean_lib]]
+name = "RealPLCore"
+
+[[lean_lib]]
+name = "PartialSource"
+
+[[lean_lib]]
+name = "ExtraTrClock"
+
+[[lean_lib]]
+name = "ExtraTrEnds"
+
+[[lean_lib]]
+name = "PartialStorage"
+
+[[lean_lib]]
+name = "PartialCover"
+
+[[lean_lib]]
+name = "PartialResult"
+
+[[lean_lib]]
+name = "ExtraTrBirth"
+
+[[lean_lib]]
+name = "ExtraTrCarve"
+
+[[lean_lib]]
+name = "ExtraTrOrient"
+
+[[lean_lib]]
+name = "ResGuard"
+
+[[lean_lib]]
+name = "ResInherited"
+
+[[lean_lib]]
+name = "ResCost"
+
+[[lean_lib]]
+name = "ResRound"
+
+[[lean_lib]]
+name = "ResVote"
+
+[[lean_lib]]
+name = "ResResidue"
+
+[[lean_lib]]
+name = "ResElect"
+
+[[lean_lib]]
+name = "ExtraElectTrim"
+
+[[lean_lib]]
+name = "ResPairs"
+
+[[lean_lib]]
+name = "ResBuild"
+
+[[lean_lib]]
+name = "ResDestination"
+
+[[lean_lib]]
+name = "ResTransfer"
+
+[[lean_lib]]
+name = "GlobalFixed"
+
+[[lean_lib]]
+name = "GlobalCharge"
+
+[[lean_lib]]
+name = "GlobalStage"
+
+[[lean_lib]]
+name = "GlobalPowers"
+
+[[lean_lib]]
+name = "GlobalFrame"
+
+[[lean_lib]]
+name = "GlobalResult"
+
+[[lean_lib]]
+name = "GlobalLedger"
+
+[[lean_lib]]
+name = "GlobalScene"
+
+[[lean_lib]]
+name = "GlobalInitial"
+
+[[lean_lib]]
+name = "GlobalRender"
+
+[[lean_lib]]
+name = "GlobalLanding"
+
+[[lean_lib]]
+name = "GlobalSafety"
+
+[[lean_lib]]
+name = "GlobalActual"
+
+[[lean_lib]]
+name = "RenderLanding"
+
+[[lean_lib]]
+name = "RealPLClock"
+
+[[lean_lib]]
+name = "RealPLRows"
+
+[[lean_lib]]
+name = "RealPLNormalize"
+
+[[lean_lib]]
+name = "RealPLFresh"
+
+[[lean_lib]]
+name = "RealPLTransfer"
+
+[[lean_lib]]
+name = "RealPLLanding"
+
+[[lean_lib]]
+name = "RealPLFamily"
+
+[[lean_lib]]
+name = "RealPLHit"
+
+[[lean_lib]]
+name = "RealPLMarks"
+
+[[lean_lib]]
+name = "ResFirst"
+
+[[lean_lib]]
+name = "ExtraElectRound"
+
+[[lean_lib]]
+name = "ExtraElectCost"
+
+[[lean_lib]]
+name = "CarveSlot"
+
+[[lean_lib]]
+name = "CarveAll"
+
+[[lean_lib]]
+name = "GlobalCounts"
+
+[[lean_lib]]
+name = "GlobalWrite"
+
+[[lean_lib]]
+name = "GlobalFinish"
+
+[[lean_lib]]
+name = "GlobalDormant"
+
+[[lean_lib]]
+name = "GlobalReserve"
+
+[[lean_lib]]
+name = "GlobalPrepared"
+
+[[lean_lib]]
+name = "GlobalReduced"
+
+[[lean_lib]]
+name = "GlobalMarked"
+
+[[lean_lib]]
+name = "CarveLanding"
+
+[[lean_lib]]
+name = "CarveOmit"
+
+[[lean_lib]]
+name = "FirstLedger"
+
+[[lean_lib]]
+name = "FreshHistory"
+
+[[lean_lib]]
+name = "IntactClock"
+
+[[lean_lib]]
+name = "IntactCoord"
+
+[[lean_lib]]
+name = "IntactTrace"
+
+[[lean_lib]]
+name = "Outcomes"
+
+[[lean_lib]]
+name = "RenderShort"
+
+[[lean_lib]]
+name = "ResAgain"
+
+[[lean_lib]]
+name = "SegmentSpec"
+
+[[lean_lib]]
+name = "RenderFrame"
+
+[[lean_lib]]
+name = "RenderLists"
+
+[[lean_lib]]
+name = "RenderDrawing"
+
+[[lean_lib]]
+name = "RenderWork"
+
+[[lean_lib]]
+name = "RenderStart"
+
+[[lean_lib]]
+name = "GlobalFinite"
+
+[[lean_lib]]
+name = "SpecLink"
+
+[[lean_lib]]
+name = "ResResult"
+
+[[lean_lib]]
+name = "FinalRendering"
+
+[[lean_lib]]
+name = "EndOpenReserve"
+
+[[lean_lib]]
+name = "FusePrimitive"
+
+[[lean_lib]]
+name = "IterateArith"
+
+[[lean_lib]]
+name = "IterateNorm"
+
+[[lean_lib]]
+name = "IterateState"
+
+[[lean_lib]]
+name = "IterateNext"
+
+[[lean_lib]]
+name = "SewArrival"
+
+[[lean_lib]]
+name = "EndOpenCost"
+
+[[lean_lib]]
+name = "EndOpen"
+
+[[lean_lib]]
+name = "Fuse"
+
+[[lean_lib]]
+name = "FuseAll"
+
+[[lean_lib]]
+name = "FuseFresh"
+
+[[lean_lib]]
+name = "FuseNorm"
+
+[[lean_lib]]
+name = "FusePack"
+
+[[lean_lib]]
+name = "IterateStep"
+
+[[lean_lib]]
+name = "FuseUpdate"
+
+[[lean_lib]]
+name = "IterateInitial"
+
+[[lean_lib]]
+name = "IterateTrace"
+
+[[lean_lib]]
+name = "IterateElect"
+
+[[lean_lib]]
+name = "SewCharts"
+
+[[lean_lib]]
+name = "SewLayer"
+
+[[lean_lib]]
+name = "SewCost"
+
+[[lean_lib]]
+name = "SewRows"
+
+[[lean_lib]]
+name = "SewStage"
+
+[[lean_lib]]
+name = "SewSharp"
+
+[[lean_lib]]
+name = "SewPieces"
+
+[[lean_lib]]
+name = "FuseFinish"
+
+[[lean_lib]]
+name = "IterateDone"
+
+[[lean_lib]]
+name = "SegmentComplete"
+
+[[lean_lib]]
+name = "ExplicitWidth"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "WeightedExponent"
+
+[[lean_lib]]
+name = "WeightedTime"
+
+[[lean_lib]]
+name = "WeightedLift"
+
+[[lean_lib]]
+name = "WeightedMachine"
+
+[[lean_lib]]
+name = "WeightedPTAS"
+
+[[lean_lib]]
+name = "WeightedComplete"
+
+[[lean_lib]]
+name = "WeightedRational"

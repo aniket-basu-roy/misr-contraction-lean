@@ -1,0 +1,12 @@
+.lake/
+build/
+checked/
+log/
+*.olean
+*.olean.*
+*.ir
+*.ir.sig
+__pycache__/
+current-*.log
+*.ndjson
+*.export

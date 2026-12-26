@@ -1,0 +1,19 @@
+Improved Accuracy Dependence for Maximum-Weight Independent Set of Rectangles
+Verification project, 26 December 2026
+The new Lean code is distributed under the Apache License 2.0.
+This project builds on Sándor Kisfaludi-Bak's RectangleIndependentSet,
+formalized with GPT-6.3 Astra and GPT-6.2 Sol, revision
+5efe45791efa80dfa1f3fb14acf38370afbe6f3f. The sources under kb/Rectangles
+include modifications to expose Lean module interfaces. See the license
+and manifest in that directory and the provenance comments in the code.
+Lax 263307 is credited to Édouard Bonnet, Codex 6 and Codex 6.1.
+See laxdep/SOURCE.md, laxdep/LICENSE and laxdep/NOTICE.
+The human researcher set the research direction. ChatGPT and Codex agents
+contributed mathematical arguments, Lean proofs and integration work.
+WeightedLift and WeightedMachine adapt the width and uniformity arguments
+in FastLift, FastLiftParameters, FastTimeCap and FastTimeAccuracy.
+WeightedTime and WeightedPTAS adapt the binary cost and rounding proofs.
+In addition to the module port, the BitDecoder and BitStacks files
+reorder disjoint pattern cases. WeightedCopies exposes a helper.
+PolyCompat removes a tactic after the simplified goal closes.
+The standalone challenge uses definitions from the two upstream works.

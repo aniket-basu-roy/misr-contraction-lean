@@ -1,0 +1,4 @@
+Passed 994 axiom checks in CheckIntegration.lean
+Passed 2033 axiom checks in own/Audit.lean
+Public API imported with Lake using the pinned sources via local overrides.
+Import-based replay passed for the seven new proof modules and four machine interface modules.

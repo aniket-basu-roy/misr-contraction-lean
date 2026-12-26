@@ -1,0 +1,11 @@
+replaying Lax610153Proofs.DecoderSpec
+replaying Lax610153Proofs.InterpreterSpec
+replaying Lax610153.BitDecoder
+replaying Lax610153.BitStacks
+replaying WeightedRational
+replaying WeightedComplete
+replaying WeightedPTAS
+replaying WeightedMachine
+replaying WeightedLift
+replaying WeightedTime
+replaying WeightedExponent
